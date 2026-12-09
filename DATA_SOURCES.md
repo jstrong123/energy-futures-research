@@ -1,14 +1,18 @@
 # Data Sources
 
-Register of every data source. Update it when adding or changing a source. Series IDs marked **verify** are from memory and must be checked against the EIA browser before use.
+Register of every data source. Update it when adding or changing a source. EIA series IDs were verified on 2026-12-08 against EIA's series pages (titles and units). They have not yet been tested through the API v2.
 
 ## EIA Weekly Petroleum Status Report (WPSR)
 - Page: https://www.eia.gov/petroleum/supply/weekly/
 - API: https://www.eia.gov/opendata/ (free key, goes in `.env`)
 - Frequency: weekly; reference week ends Friday; released Wednesday 10:30 ET.
 - Plan: download CSV/XLS first to understand the data, then automate via the API.
+- Release timing: standard Wednesday 10:30 ET. Holiday-week releases move to Thursday 12:00 ET (2026 to 2028 schedule: https://www.eia.gov/petroleum/supply/weekly/schedule.php). The true release date of each past week comes from the archive page: https://www.eia.gov/petroleum/supply/weekly/archive/ (date in each report URL; links found only from 2011-08-03 onwards).
+- Revisions: EIA says it almost never revises WPSR data; the monthly PSM is the definitive version. Save a dated copy of each weekly pull.
+- Collection: weekly cut-off sample (about 90% of monthly volume); production is a model estimate; exports from US Customs data (since Aug 2016).
+- Full guide: reports/background/01_wpsr_data_guide.md.
 
-| Variable | Likely series ID (verify) |
+| Variable | Series ID (verified 2026-12-08) |
 |---|---|
 | Commercial crude stocks (excl. SPR) | WCESTUS1 |
 | SPR stocks | WCSSTUS1 |
@@ -20,16 +24,30 @@ Register of every data source. Update it when adding or changing a source. Serie
 | Gasoline stocks | WGTSTUS1 |
 | Distillate stocks | WDISTUS1 |
 | Products supplied (demand proxy) | WRPUPUS2 |
+| Crude stocks incl. SPR (extra) | WCRSTUS1 |
+| Cushing crude stocks (extra) | W_EPC0_SAX_YCUOK_MBBL |
+| Crude net imports (extra) | WCRNTUS2 |
 
-Quirks to check: units (thousand barrels vs thousand b/d), revisions, production estimates being rounded, and holiday release delays.
+Units: stocks in thousand barrels; flows in thousand b/d (multiply by 7 to compare with a weekly stock change). Weekly crude production was rounded to the nearest 100,000 b/d until the week ending 2024-11-15, then to 1,000 b/d. No weekly series ID found for the crude "adjustment"; compute it as disposition minus supply (see guide). WCRIMUS2 probably includes SPR imports (inferred from titles; WCEIMUS2 is the commercial-only series).
 
-## EIA daily WTI prices and futures
-- Spot (Cushing) and NYMEX futures contracts 1-4 (CL1-CL4), daily; available through the EIA API/spreadsheets (series IDs: verify).
+## Futures prices and curve: Databento (primary)
+- Dataset GLBX.MDP3 (CME Globex), parent symbol `CL.FUT`, history from 2010-06-06 (first trading day 2010-06-07). Pull from the start: the 2010-06 to 2011-08 data is warm-up for the 200-day average and spread history. Paid, usage-based; account has free credit.
+- Three pulls, estimated cost on 2026-12-08: `statistics` $6.77 (settlement price, cleared volume, open interest per contract), `definition` $12.93 (contract details incl. expiry), `ohlcv-1d` $7.81 (daily bars). Total about $27.50.
+- Save every raw pull to `data/raw/market/` immediately; re-downloading is billed again. Test script: `databento_test.py` (cost check only).
+- Build CL1-CL4 by ranking live contracts by expiry. Use the settlement price (2:30 pm ET), not the bar close.
+- Open interest and cleared volume normally publish on the following UTC date, so date them by publication to avoid look-ahead.
+- `CL.FUT` also returns calendar-spread instruments; filter to outright contracts.
+- Unverified: the exact field name for expiry in `definition`, and pre-built continuous symbols (not used).
+
+## EIA daily WTI prices and futures (cross-check)
+- Role: validation only. Compared against the Databento-built CL1-CL4 over 2010-06 to 2024-04. Analysis starts 2011-08-03, so EIA is not needed for earlier months.
+- NYMEX futures contracts 1-4: RCLC1 to RCLC4 (verified), daily, dollars per barrel. **EIA states "Futures prices after April 5, 2024, are not available": the series end on 2024-04-05.** Databento supplies the curve after that date.
+- Cushing spot price: RWTC (verified), daily, still updating (runs to Dec 2026).
 - Used for term structure and calendar spreads. No volume or open interest.
 
 ## Market data: volume, open interest, continuous price
 - Yahoo Finance via `yfinance` (`CL=F`): front month only; check how it handles rolls.
-- Limitation: no per-contract volume/OI. CME or Databento data would fix this but is paid. Note the limitation in results.
+- Role now: optional free cross-check of front-month price and volume only. Per-contract volume and open interest come from Databento.
 
 ## OPEC
 - Monthly Oil Market Report (MOMR): https://www.opec.org/ (secondary-sources production table). Tables are often PDFs, so expect partial manual extraction.
@@ -42,8 +60,8 @@ Quirks to check: units (thousand barrels vs thousand b/d), revisions, production
 ## CFTC Commitments of Traders (planned, free supplement)
 - Weekly positioning (managed money, commercials) and total crude futures open interest.
 - Data is for Tuesday, released Friday: date by release time, as with EIA.
-- Not per-contract and not volume. Supplements the Yahoo front-month volume/OI.
-- If per-contract volume/OI turns out to matter (e.g. for roll analysis), consider a small paid Databento pull of daily CL bars.
+- Not per-contract and not volume. Positioning data; per-contract volume and open interest come from Databento.
+- Per-contract volume and open interest now come from Databento (see above).
 
 ## Optional extras for later (not initial version)
 - Global production/demand (EIA STEO, IEA OMR), non-OPEC production, China activity.

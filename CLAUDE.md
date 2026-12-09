@@ -14,10 +14,10 @@ Joe is a relative beginner in futures and energy markets, with some trading and 
 - Prefer simple, readable code over clever or heavy engineering.
 
 ## Decisions already made
-- Python, pandas, parquet. History from **2010-01-01** onwards.
+- Python, pandas, parquet. Analysis starts **2011-08-03** (first WPSR release date verifiable from EIA's archive), same for all three approaches. Earlier data (stocks from 2005, Databento from 2010-06-07) is warm-up only, e.g. seasonal norms and the 200-day average.
 - Handle the April 2020 negative WTI price event deliberately (flag it, don't silently drop or let it break log returns).
-- Futures data: start with EIA daily NYMEX CL1-CL4, plus Yahoo Finance for volume/open interest (front month only). Note this limitation in results.
-- Add CFTC Commitments of Traders (free, weekly, released Friday) for positioning and total open interest. Paid per-contract data (Databento) only if roll analysis needs it.
+- Futures data: Databento (GLBX.MDP3, CL, from 2010-06-06): per-contract settlement, volume, open interest, expiry; build CL1-CL4 ourselves. EIA RCLC1-4 (ends 2024-04-05) is only a cross-check of the overlap. Raw pulls are saved once, never re-pulled.
+- Add CFTC Commitments of Traders (free, weekly, released Friday) for positioning and total open interest. 
 - Master dataset is weekly. OPEC data is monthly: lag it and forward-fill.
 
 ## Non-negotiable rules

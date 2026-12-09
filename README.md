@@ -11,7 +11,7 @@ Two physical factors feed into the WTI futures market:
 - **Factor 2, Global Supply Conditions:** OPEC production versus OPEC+ targets (monthly)
 - **WTI futures market:** price, curve (term structure), volume/open interest, technical indicators
 
-Three approaches are tested against history (2010 onwards): **fundamental**, **technical** and **combined**. The findings are then applied in the CME trading simulator.
+Three approaches are tested against history (from 3 August 2011): **fundamental**, **technical** and **combined**. The findings are then applied in the CME trading simulator.
 
 Coverage: US plus OPEC is roughly 53-54% of global crude production. This is large but not the whole market; the limitations are documented in [METHODOLOGY.md](METHODOLOGY.md).
 
@@ -31,7 +31,7 @@ Coverage: US plus OPEC is roughly 53-54% of global crude production. This is lar
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env     # add your free EIA API key
+cp .env.example .env     # add your free EIA API key and your Databento key (DATABENTO_API_KEY)
 ```
 Raw and processed data are not committed. Regenerate them with `code/fetch_data.py` and `code/build_dataset.py`.
 
