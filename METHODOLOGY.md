@@ -11,7 +11,13 @@ Living document. Update it whenever a definition, assumption or source changes.
 - EIA WPSR covers the week ending Friday and is released the following **Wednesday 10:30 ET** (delayed after US holidays).
 - Each row stores `reference_date` (week ending) and `release_date`. Signals are tradable only from `release_date`.
 - OPEC production (monthly, published in the MOMR roughly mid-month for the prior month) is lagged to its publication date, then forward-filled.
-- Release-date rule (planned, not yet built): standard release is Wednesday 10:30 ET. EIA lists holiday-week exceptions (Thursday 12:00 ET in the 2026 to 2028 schedule it publishes). Build the historical release-date table from the WPSR archive page links (the release date is in each URL), store the source and retrieval date in data/manual/, and assert that each release is 5 or 6 days after the week-ending Friday. Release times before 2026 are unverified; the archive links found start on 2011-08-03. Details: reports/background/01_wpsr_data_guide.md.
+- **Release-date table** (built by `build_release_dates()` in `code/build_dataset.py` to `data/processed/release_dates.parquet`, 802 weeks from 2011-07-29). Release dates come from the links on EIA's WPSR archive page (saved raw to `data/raw/eia/wpsr_archive.html`, retrieved 2026-12-12). Each week takes the first archive release after its week-ending date that the previous week has not used. Asserted: release is after week-ending (no look-ahead), and weeks and releases pair one-to-one apart from the two known issues below.
+- **Release times are assumptions, not read from the archive** (the `time_is_assumed` column): Wednesday 10:30 ET, Thursday 12:00 ET (EIA's holiday-week pattern, verified only for the 2026 to 2028 schedule). Releases on any other weekday get **23:59 ET** (after the 14:30 ET settlement, so usable from the next trading day).
+- **Data-quality issues** (the `data_quality_flag` column):
+  - `release_missing_from_archive` (2 weeks: ending 2022-06-17 and 2023-11-03). No report for the expected release (2022-06-22 and 2023-11-08) is in the archive; the Wed and Thu URLs return 404 (checked 2026-12-12). Cause unknown. These weeks use the next archive release date, which can only delay a signal, never leak one.
+  - `nonstandard_weekday_time_eod` (12 weeks): 10 Friday releases (post-Christmas/New Year weeks in 2012, 2013, 2018, 2019, 2024, plus 2021-01-22) and 2 Monday releases (2013-10-21, 2025-12-29). Dates come from the archive; reasons not verified.
+  - Not flagged: 107 Thursday releases, which fit EIA's holiday-week pattern but were not individually checked against a holiday calendar.
+- Details: reports/background/01_wpsr_data_guide.md.
 
 ## 3. US Physical Balance indicator (Factor 1)
 Draft proposed 2026-12-08; not yet accepted. Reasoning, trade-offs and a descriptive check: reports/background/04_seasonality_and_balance_indicator.md.

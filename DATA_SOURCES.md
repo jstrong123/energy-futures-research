@@ -1,13 +1,14 @@
 # Data Sources
 
-Register of every data source. Update it when adding or changing a source. EIA series IDs were verified on 2026-12-08 against EIA's series pages (titles and units). They have not yet been tested through the API v2.
+Register of every data source. Update it when adding or changing a source. EIA series IDs were verified on 2026-12-08 against EIA's series pages (titles and units). The 13 weekly IDs were then confirmed through API v2 on 2026-12-12; the daily futures/spot IDs are not yet tested through the API.
 
 ## EIA Weekly Petroleum Status Report (WPSR)
 - Page: https://www.eia.gov/petroleum/supply/weekly/
 - API: https://www.eia.gov/opendata/ (free key, goes in `.env`)
 - Frequency: weekly; reference week ends Friday; released Wednesday 10:30 ET.
 - Plan: download CSV/XLS first to understand the data, then automate via the API.
-- Release timing: standard Wednesday 10:30 ET. Holiday-week releases move to Thursday 12:00 ET (2026 to 2028 schedule: https://www.eia.gov/petroleum/supply/weekly/schedule.php). The true release date of each past week comes from the archive page: https://www.eia.gov/petroleum/supply/weekly/archive/ (date in each report URL; links found only from 2011-08-03 onwards).
+- Release timing: standard Wednesday 10:30 ET. Holiday-week releases move to Thursday 12:00 ET (2026 to 2028 schedule: https://www.eia.gov/petroleum/supply/weekly/schedule.php). The true release date of each past week comes from the archive page: https://www.eia.gov/petroleum/supply/weekly/archive/ (date in each report URL; links found only from 2011-08-03 onwards). Saved raw to `data/raw/eia/wpsr_archive.html` (retrieved 2026-12-12; 800 releases to 2026-12-09). Two expected releases are absent from it (2022-06-22, 2023-11-08); see METHODOLOGY.md section 2.
+- API pull: weekly series fetched 2026-12-12 via API v2 (`/v2/seriesid/PET.<ID>.W`) to `data/raw/eia/<ID>.json`. All 13 IDs returned the expected titles and units. The API gives the week-ending date only, no release time.
 - Revisions: EIA says it almost never revises WPSR data; the monthly PSM is the definitive version. Save a dated copy of each weekly pull.
 - Collection: weekly cut-off sample (about 90% of monthly volume); production is a model estimate; exports from US Customs data (since Aug 2016).
 - Full guide: reports/background/01_wpsr_data_guide.md.

@@ -36,9 +36,24 @@ cp .env.example .env     # add your free EIA API key and your Databento key (DAT
 Raw and processed data are not committed. Regenerate them with `code/fetch_data.py` and `code/build_dataset.py`.
 
 ## Progress checklist
-- [ ] 0. Setup (environment, EIA API key)
+Sub-steps are the working order and can be changed as we learn; tick them off as they finish.
+
+- [ ] 0. Setup
+  - [ ] venv, `requirements.txt`, `.env` with `EIA_API_KEY` and `DATABENTO_API_KEY`
+  - [ ] Check Databento cost estimate before any pull (pull is one-shot, never re-pulled)
 - [ ] 1. Fundamentals: EIA weekly data (CSV exploration, then API), OPEC production/targets, balance indicator
+  - [x] `fetch_data.py`: pull EIA WPSR series (from 2005 for warm-up) to `data/raw/eia/`
+  - [ ] **Your exploration:** browse the raw EIA data yourself in `notebooks/01_eia_exploration.ipynb` (plot stocks, production, imports; look at seasonality, gaps, units, holiday release delays). Note questions or surprises in the notebook
+  - [x] Release-date table: reference date (week ending Fri) to release timestamp, with assertions (release is after reference, gaps are sensible, holiday delays)
+  - [ ] `fundamentals.py`: weekly changes, net imports, seasonal norms, balance indicator (tightening / neutral / loosening); notebook 02
+  - [ ] OPEC production (monthly, lagged, forward-filled) and sourced OPEC+ targets in `data/manual/`
 - [ ] 2. Futures: CL1-CL4, term structure, front vs deferred, volume/OI, rolls, curve vs fundamentals
+  - [ ] Databento CL pull (settlement, volume, OI, expiry) from 2010-06-06 to `data/raw/market/`
+  - [ ] **Your exploration:** browse the raw Databento contracts yourself (a new scratch notebook, e.g. `notebooks/02a_futures_exploration.ipynb`): plot a few contracts' prices, volume and OI around expiry, look at the 2020 negative-price days, and see what a roll looks like before we define the rule
+  - [ ] Build CL1-CL4 with roll logic; cross-check against EIA RCLC1-4; flag April 2020 negative prices
+  - [ ] CFTC Commitments of Traders (positioning, total OI)
+  - [ ] `term_structure.py`: spreads, contango/backwardation; notebooks 03 and 06
+  - [ ] `build_dataset.py`: weekly master dataset aligned on release dates
 - [ ] 3. Technicals: MAs, RSI, momentum, support/resistance, volume/OI
 - [ ] 4. Experiment: fundamental vs technical vs combined backtests
 - [ ] 5. Conclusions: `reports/findings.md`

@@ -3,8 +3,8 @@
 All series IDs below were checked on 2026-12-08 against the titles and units on
 EIA's own series pages (https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=<ID>&f=W
 for weekly, f=D for daily). None needed correcting. Details and units:
-reports/background/01_wpsr_data_guide.md. Not yet tested against the API v2
-(no key in the repo), so confirm the first API call returns the same IDs.
+reports/background/01_wpsr_data_guide.md. The 13 weekly IDs were confirmed against
+API v2 on 2026-12-12 (titles and units matched). The daily futures/spot IDs are not yet tested through the API.
 """
 from pathlib import Path
 
