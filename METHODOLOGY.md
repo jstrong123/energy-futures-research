@@ -20,7 +20,7 @@ Living document. Update it whenever a definition, assumption or source changes.
 - Details: reports/background/01_wpsr_data_guide.md.
 
 ## 3. US Physical Balance indicator (Factor 1)
-Draft proposed 2026-12-08; not yet accepted. Reasoning, trade-offs and a descriptive check: reports/background/04_seasonality_and_balance_indicator.md.
+**Status: v1 accepted 2026-12-13** (proposed 2026-12-08). The rules below are frozen and must not be changed after looking at returns. Any change needs a conceptual reason, recorded here with the date. v2 and the level variable below are pre-declared separate variants, not part of v1. Reasoning, trade-offs and a descriptive check: reports/background/04_seasonality_and_balance_indicator.md.
 
 **Why seasonal adjustment.** Inventories build in some months and draw in others, so a raw weekly change says little. Each week is compared with the same weeks in earlier years.
 
@@ -37,6 +37,8 @@ Draft proposed 2026-12-08; not yet accepted. Reasoning, trade-offs and a descrip
 - Stock data before the 2011-08-03 start (from 2005) is used as warm-up for `norm` and `spread`, so scoring starts on day one. Warm-up data is never used for trading or results.
 - Stocks already summarise production, imports, exports and refinery inputs through the balance identity, so those are not separate inputs in v1. Weekly production is also a model estimate (rounding changed Nov 2024; see DATA_SOURCES.md).
 - SPR is excluded because its changes are policy-driven, not seasonal.
+- Values are treated as first published. EIA says it almost never revises WPSR data, but whether the API stores first-published or later-corrected values could not be verified (01_wpsr_data_guide.md section 5). This is an accepted assumption. Dated copies of future weekly pulls should be saved.
+- Notebook 01 (section 7.1) supports using stocks alone: the production, net imports, refinery input and SPR flows track weekly stock changes (correlation 0.76) but leave a large, positive and growing unexplained gap.
 
 **Extended version (v2), reported separately, not mixed with v1.** Equal-weight average of three z-scores built the same way: crude stocks; gasoline plus distillate stocks; product supplied as a 4-week average (EIA advises smoothing).
 

@@ -38,12 +38,12 @@ Raw and processed data are not committed. Regenerate them with `code/fetch_data.
 ## Progress checklist
 Sub-steps are the working order and can be changed as we learn; tick them off as they finish.
 
-- [ ] 0. Setup
-  - [ ] venv, `requirements.txt`, `.env` with `EIA_API_KEY` and `DATABENTO_API_KEY`
-  - [ ] Check Databento cost estimate before any pull (pull is one-shot, never re-pulled)
+- [x] 0. Setup
+  - [x] venv, `requirements.txt`, `.env` with `EIA_API_KEY` and `DATABENTO_API_KEY`
+  - [x] Check Databento cost estimate before any pull (pull is one-shot, never re-pulled)
 - [ ] 1. Fundamentals: EIA weekly data (CSV exploration, then API), OPEC production/targets, balance indicator
   - [x] `fetch_data.py`: pull EIA WPSR series (from 2005 for warm-up) to `data/raw/eia/`
-  - [ ] **Your exploration:** browse the raw EIA data yourself in `notebooks/01_eia_exploration.ipynb` (plot stocks, production, imports; look at seasonality, gaps, units, holiday release delays). Note questions or surprises in the notebook
+  - [x] **Your exploration:** browse the raw EIA data yourself in `notebooks/01_eia_exploration.ipynb` (plot stocks, production, imports; look at seasonality, gaps, units, holiday release delays). Note questions or surprises in the notebook
   - [x] Release-date table: reference date (week ending Fri) to release timestamp, with assertions (release is after reference, gaps are sensible, holiday delays)
   - [ ] `fundamentals.py`: weekly changes, net imports, seasonal norms, balance indicator (tightening / neutral / loosening); notebook 02
   - [ ] OPEC production (monthly, lagged, forward-filled) and sourced OPEC+ targets in `data/manual/`
